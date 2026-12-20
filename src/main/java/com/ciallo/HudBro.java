@@ -4,7 +4,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.DeltaTracker;
@@ -46,6 +45,8 @@ import com.ciallo.module.hud.SpeedHud;
 import com.ciallo.module.hud.TimeHud;
 import com.ciallo.module.hud.TPSHud;
 import com.ciallo.module.hud.TntHud;
+import com.ciallo.module.hud.SprintHud;
+import com.ciallo.module.hud.SneakHud;
 import com.ciallo.module.render.Chams;
 import com.ciallo.module.render.Nick;
 import com.ciallo.module.render.PopChams;
@@ -101,6 +102,8 @@ public class HudBro implements ClientModInitializer {
         manager.register(new ComboHud());
         manager.register(new ReachHud());
         manager.register(new TntHud());
+        manager.register(new SprintHud());
+        manager.register(new SneakHud());
         manager.register(new Nick());
         manager.register(new Chams());
         manager.register(new PopChams());
@@ -132,20 +135,23 @@ public class HudBro implements ClientModInitializer {
             return InteractionResult.PASS;
         });
 
-        HudRenderCallback.EVENT.register((context, deltaTracker) -> {
-            if (pendingSettingsModule != null) {
-                Minecraft.getInstance().setScreen(new HudSettingsScreen(pendingSettingsModule));
-                pendingSettingsModule = null;
-            }
-            for (AbstractHudModule hud : manager.getHudModules()) {
-                if (hud.isEnabled()) {
-                    hud.render(context, deltaTracker.getGameTimeDeltaTicks());
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "hud"),
+                (context, deltaTracker) -> {
+                    if (pendingSettingsModule != null) {
+                        Minecraft.getInstance().setScreenAndShow(new HudSettingsScreen(pendingSettingsModule));
+                        pendingSettingsModule = null;
+                    }
+                    for (AbstractHudModule hud : manager.getHudModules()) {
+                        if (hud.isEnabled()) {
+                            hud.render(context, deltaTracker.getGameTimeDeltaTicks());
+                        }
+                    }
+                    HudDragManager.getInstance().renderHoverHighlight(context);
+                    HudDragManager.getInstance().update();
+                    HudDragManager.getInstance().renderAlignmentLines(context);
                 }
-            }
-            HudDragManager.getInstance().renderHoverHighlight(context);
-            HudDragManager.getInstance().update();
-            HudDragManager.getInstance().renderAlignmentLines(context);
-        });
+        );
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
             if (FreeLook.INSTANCE != null) {
@@ -160,14 +166,22 @@ public class HudBro implements ClientModInitializer {
             if (PopChams.INSTANCE != null) {
                 PopChams.INSTANCE.onTick();
             }
+            Module sprint = manager.getModuleByName("Sprint");
+            if (sprint instanceof SprintHud sh && sh.isEnabled()) {
+                sh.onTick();
+            }
+            Module sneak = manager.getModuleByName("Sneak");
+            if (sneak instanceof SneakHud sn && sn.isEnabled()) {
+                sn.onTick();
+            }
             while (KeyBinds.OPEN_MENU.consumeClick()) {
-                if (client.screen == null && client.player != null) {
-                    client.setScreen(new HudMainScreen());
+                if (client.gui.screen() == null && client.player != null) {
+                    client.setScreenAndShow(new HudMainScreen());
                 }
             }
             while (KeyBinds.OPEN_EDITOR.consumeClick()) {
-                if (client.screen == null && client.player != null) {
-                    client.setScreen(new HudEditorScreen());
+                if (client.gui.screen() == null && client.player != null) {
+                    client.setScreenAndShow(new HudEditorScreen());
                 }
             }
             // FreeLook reads the key binds itself, so it must not be drained here.

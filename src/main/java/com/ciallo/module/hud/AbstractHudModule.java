@@ -1,7 +1,7 @@
 package com.ciallo.module.hud;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.ciallo.api.Listener3;
 import com.ciallo.module.Category;
 import com.ciallo.module.Module;
@@ -21,7 +21,7 @@ public abstract class AbstractHudModule extends Module implements Listener3 {
 
     public abstract int getHeight();
 
-    public abstract void render(GuiGraphics context, float partialTicks);
+    public abstract void render(GuiGraphicsExtractor context, float partialTicks);
 
     public int getX() {
         int screenWidth = Minecraft.getInstance().getWindow().getGuiScaledWidth();

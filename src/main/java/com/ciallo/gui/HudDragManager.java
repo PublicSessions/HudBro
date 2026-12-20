@@ -2,12 +2,12 @@ package com.ciallo.gui;
 
 import com.mojang.blaze3d.platform.Window;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import com.ciallo.module.hud.AbstractHudModule;
 import com.ciallo.module.ModuleManager;
 import com.ciallo.gui.HudSettingsScreen;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,29 +30,19 @@ public class HudDragManager {
 
     private static boolean isLeftDown() {
         Minecraft client = Minecraft.getInstance();
-        if (client == null) return false;
-        long h = GLFW.glfwGetCurrentContext();
-        if (h == 0) {
-            return client.mouseHandler != null && client.mouseHandler.isLeftPressed();
-        }
-        return GLFW.glfwGetMouseButton(h, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        return client != null && client.mouseHandler != null && client.mouseHandler.isLeftPressed();
     }
 
     private static boolean isRightDown() {
         Minecraft client = Minecraft.getInstance();
-        if (client == null) return false;
-        long h = GLFW.glfwGetCurrentContext();
-        if (h == 0) {
-            return client.mouseHandler != null && client.mouseHandler.isRightPressed();
-        }
-        return GLFW.glfwGetMouseButton(h, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+        return client != null && client.mouseHandler != null && client.mouseHandler.isRightPressed();
     }
 
     private boolean isScreenAllowed() {
-        return Minecraft.getInstance().screen instanceof ChatScreen;
+        return Minecraft.getInstance().gui.screen() instanceof ChatScreen;
     }
 
-    public void renderHoverHighlight(GuiGraphics context) {
+    public void renderHoverHighlight(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         if (client.mouseHandler == null || !isScreenAllowed()) return;
         Window window = client.getWindow();
@@ -74,7 +64,7 @@ public class HudDragManager {
             if (mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h) {
                 hoveredModule = hud;
                 context.fill(x, y, x + w, y + h, 0x40FFFFFF);
-                context.drawString(Minecraft.getInstance().font, hud.getName(), x, y - 10, 0xFFFFFFFF, true);
+                context .text(Minecraft.getInstance().font, hud.getName(), x, y - 10, 0xFFFFFFFF, true);
                 break;
             }
         }
@@ -126,14 +116,14 @@ public class HudDragManager {
         }
 
         if (rightDown && !wasRightDown && hoveredModule != null) {
-            client.setScreen(new HudSettingsScreen(hoveredModule));
+            client.setScreenAndShow(new HudSettingsScreen(hoveredModule));
         }
 
         wasLeftDown = leftDown;
         wasRightDown = rightDown;
     }
 
-    public void renderAlignmentLines(GuiGraphics context) {
+    public void renderAlignmentLines(GuiGraphicsExtractor context) {
         if (draggedModule == null) return;
         int screenWidth = context.guiWidth();
         int screenHeight = context.guiHeight();

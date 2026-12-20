@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.ciallo.api.Listener3;
 import com.ciallo.module.Category;
 import com.ciallo.module.Module;
@@ -35,7 +35,7 @@ public class InGameTime extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         int posX = getX();
         int posY = getY();
         String text = getText();
@@ -43,14 +43,14 @@ public class InGameTime extends AbstractHudModule implements Listener3 {
         context.pose().pushMatrix();
         context.pose().translate(posX, posY);
         context.pose().scale(scale.getFloat(), scale.getFloat());
-        context.drawString(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
+        context .text(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
         context.pose().popMatrix();
     }
 
     private String getText() {
         try {
             if (MC.getMc().level != null) {
-                long dayTime = MC.getMc().level.getDayTime();
+                long dayTime = MC.getMc().level.getOverworldClockTime();
                 long ticksInDay = dayTime % 24000;
                 if (ticksInDay < 0) ticksInDay += 24000;
                 long hours = ticksInDay / 1000;

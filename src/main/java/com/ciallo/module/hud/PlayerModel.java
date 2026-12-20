@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import com.ciallo.api.Listener3;
@@ -39,7 +39,7 @@ public class PlayerModel extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         int posX = getX();
         int posY = getY();
         int scaledWidth = getWidth();
@@ -48,7 +48,7 @@ public class PlayerModel extends AbstractHudModule implements Listener3 {
         if (MC.getMc().player == null) {
             if (isEditorMode()) {
                 context.fill(posX, posY, posX + scaledWidth, posY + scaledHeight, 1427445792);
-                context.drawString(MC.getMc().font, "Player", posX + 4, posY + 4, -1184275, true);
+                context .text(MC.getMc().font, "Player", posX + 4, posY + 4, -1184275, true);
             }
             return;
         }
@@ -81,7 +81,7 @@ public class PlayerModel extends AbstractHudModule implements Listener3 {
         float cy = (float)(posY + posY + scaledHeight) / 2.0f;
         float ex = cx - (float)Math.tan((double)(yaw / 20.0f)) * 40.0f;
         float ey = cy - (float)Math.tan((double)(-pitch / 20.0f)) * 40.0f;
-        InventoryScreen.renderEntityInInventoryFollowsMouse(context, posX, posY, posX + scaledWidth, posY + scaledHeight, size, 0.0f, ex, ey, MC.getMc().player);
+        InventoryScreen.extractEntityInInventoryFollowsMouse(context, posX, posY, posX + scaledWidth, posY + scaledHeight, size, 0.0f, ex, ey, MC.getMc().player);
     }
 
     private float wrapDegrees(float value) {

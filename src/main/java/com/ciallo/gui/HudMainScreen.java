@@ -1,7 +1,8 @@
 package com.ciallo.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -42,7 +43,7 @@ public class HudMainScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         openTicks++;
         float scale = UiTheme.scale();
         float fadeIn = Math.min(1.0f, openTicks / 12.0f);
@@ -67,7 +68,7 @@ public class HudMainScreen extends Screen {
         context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, UiTheme.panel(225, fadeIn));
         drawBorder(context, x, y, PANEL_WIDTH, PANEL_HEIGHT, UiTheme.accent(0.85f * fadeIn));
         context.fill(x + 1, y + 1, x + PANEL_WIDTH - 1, y + HEADER_HEIGHT, UiTheme.panel(255, 0.55f * fadeIn));
-        context.drawCenteredString(MC.getMc().font, Component.literal("HudBro"), x + PANEL_WIDTH / 2, y + 9, UiTheme.accent(fadeIn));
+        context .centeredText(MC.getMc().font, Component.literal("HudBro"), x + PANEL_WIDTH / 2, y + 9, UiTheme.accent(fadeIn));
 
         int rowY = y + HEADER_HEIGHT;
         renderColorRow(context, x, rowY, logicalMouseX, logicalMouseY, fadeIn);
@@ -86,19 +87,19 @@ public class HudMainScreen extends Screen {
         String hint = "Open: " + KeyBinds.OPEN_MENU.getTranslatedKeyMessage().getString()
                 + " / " + KeyBinds.OPEN_EDITOR.getTranslatedKeyMessage().getString()
                 + "   |   /hudbro  /hudbro editor";
-        context.drawCenteredString(MC.getMc().font, Component.literal(hint), guiWidth / 2, guiHeight - 14, 0xFFBBBBBB);
+        context .centeredText(MC.getMc().font, Component.literal(hint), guiWidth / 2, guiHeight - 14, 0xFFBBBBBB);
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         // Blur may only be requested once per frame, so it lives here and not in render().
         if (UiTheme.blurEnabled()) {
-            this.renderBlurredBackground(context);
+            this.extractBlurredBackground(context);
         }
     }
 
-    private void renderColorRow(GuiGraphics context, int x, int y, int mouseX, int mouseY, float fadeIn) {
-        context.drawString(MC.getMc().font, Component.literal("Theme Color"), x + PADDING, y + 7, 0xFFEEEEEE, true);
+    private void renderColorRow(GuiGraphicsExtractor context, int x, int y, int mouseX, int mouseY, float fadeIn) {
+        context .text(MC.getMc().font, Component.literal("Theme Color"), x + PADDING, y + 7, 0xFFEEEEEE, true);
 
         int boxX = x + PANEL_WIDTH - PADDING - 46;
         int boxY = y + 4;
@@ -107,11 +108,11 @@ public class HudMainScreen extends Screen {
         drawBorder(context, boxX, boxY, 46, 14, hovered ? 0xFFFFFFFF : UiTheme.accent(0.8f * fadeIn));
     }
 
-    private void renderSliderRow(GuiGraphics context, int x, int y, String label, NumberSetting setting, int index, int mouseX, int mouseY, float fadeIn) {
-        context.drawString(MC.getMc().font, Component.literal(label), x + PADDING, y + 7, 0xFFEEEEEE, true);
+    private void renderSliderRow(GuiGraphicsExtractor context, int x, int y, String label, NumberSetting setting, int index, int mouseX, int mouseY, float fadeIn) {
+        context .text(MC.getMc().font, Component.literal(label), x + PADDING, y + 7, 0xFFEEEEEE, true);
 
         String value = String.format("%.2f", setting.getValue());
-        context.drawString(MC.getMc().font, Component.literal(value), x + PANEL_WIDTH - PADDING - MC.getMc().font.width(value), y + 7, 0xFFBDBDBD, true);
+        context .text(MC.getMc().font, Component.literal(value), x + PANEL_WIDTH - PADDING - MC.getMc().font.width(value), y + 7, 0xFFBDBDBD, true);
 
         int barX = x + PADDING;
         int barWidth = PANEL_WIDTH - PADDING * 2;
@@ -124,13 +125,13 @@ public class HudMainScreen extends Screen {
         context.fill(barX + fill - 1, barY - 2, barX + fill + 2, barY + 5, 0xFFFFFFFF);
     }
 
-    private void renderButton(GuiGraphics context, int x, int y, int width, String label, boolean hovered, float fadeIn) {
+    private void renderButton(GuiGraphicsExtractor context, int x, int y, int width, String label, boolean hovered, float fadeIn) {
         context.fill(x, y, x + width, y + BUTTON_HEIGHT, UiTheme.panel(hovered ? 255 : 190, fadeIn));
         drawBorder(context, x, y, width, BUTTON_HEIGHT, hovered ? UiTheme.accent(fadeIn) : UiTheme.accent(0.6f * fadeIn));
-        context.drawCenteredString(MC.getMc().font, Component.literal(label), x + width / 2, y + 7, hovered ? 0xFFFFFFFF : 0xFFDDDDDD);
+        context .centeredText(MC.getMc().font, Component.literal(label), x + width / 2, y + 7, hovered ? 0xFFFFFFFF : 0xFFDDDDDD);
     }
 
-    private void drawBorder(GuiGraphics context, int x, int y, int width, int height, int color) {
+    private void drawBorder(GuiGraphicsExtractor context, int x, int y, int width, int height, int color) {
         context.fill(x, y, x + width, y + 1, color);
         context.fill(x, y + height - 1, x + width, y + height, color);
         context.fill(x, y, x + 1, y + height, color);
@@ -180,11 +181,11 @@ public class HudMainScreen extends Screen {
         int x = panelX(scale, guiWidth);
         int y = panelY(scale, guiHeight);
 
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             // Theme colour swatch
             int boxX = x + PANEL_WIDTH - PADDING - 46;
             if (isHovered(mouseX, mouseY, boxX, y + HEADER_HEIGHT + 4, 46, 14)) {
-                Minecraft.getInstance().setScreen(new ColorPickerScreen(GlobalConfig.themeColor, this, GlobalConfig::save));
+                Minecraft.getInstance().setScreenAndShow(new ColorPickerScreen(GlobalConfig.themeColor, this, GlobalConfig::save));
                 return true;
             }
 
@@ -199,11 +200,11 @@ public class HudMainScreen extends Screen {
             int buttonY = y + HEADER_HEIGHT + ROW_HEIGHT * 4 + 6;
             int half = (PANEL_WIDTH - PADDING * 2 - 6) / 2;
             if (isHovered(mouseX, mouseY, x + PADDING, buttonY, half, BUTTON_HEIGHT)) {
-                Minecraft.getInstance().setScreen(new HudEditorScreen());
+                Minecraft.getInstance().setScreenAndShow(new HudEditorScreen());
                 return true;
             }
             if (isHovered(mouseX, mouseY, x + PADDING + half + 6, buttonY, half, BUTTON_HEIGHT)) {
-                Minecraft.getInstance().setScreen(null);
+                Minecraft.getInstance().setScreenAndShow(null);
                 return true;
             }
         }
@@ -241,7 +242,7 @@ public class HudMainScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (event.isEscape()) {
-            Minecraft.getInstance().setScreen(null);
+            Minecraft.getInstance().setScreenAndShow(null);
             return true;
         }
         return super.keyPressed(event);

@@ -20,9 +20,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class MixinEntityRenderDispatcherNoRender {
 
     @Inject(method = "shouldRender", at = @At("RETURN"), cancellable = true)
-    private void hudbro$skipEntity(Entity entity, Frustum frustum, double x, double y, double z, CallbackInfoReturnable<Boolean> cir) {
+    private void hudbro$skipEntity(Entity entity, Frustum frustum, double x, double y, double z, float partialTick, CallbackInfoReturnable<Boolean> cir) {
         NoRender module = NoRender.INSTANCE;
-        if (module == null || !module.isEnabled()) {
+        if (module == null || !module.isEnabled() || !cir.getReturnValue()) {
             return;
         }
         if ((module.isPotions() && entity instanceof AbstractThrownPotion)

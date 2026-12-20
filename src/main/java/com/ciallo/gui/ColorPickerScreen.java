@@ -1,10 +1,11 @@
 package com.ciallo.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 
 
@@ -58,7 +59,7 @@ public class ColorPickerScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         int screenWidth = context.guiWidth();
         int screenHeight = context.guiHeight();
         int x = (screenWidth - WIDTH) / 2;
@@ -132,14 +133,14 @@ public class ColorPickerScreen extends Screen {
         context.fill(x + PADDING, y + 8, x + 35, y + 9, 0xFFFFFFFF);
         context.fill(x + PADDING, y + 19, x + 35, y + 20, 0xFF333333);
 
-        context.drawString(MC.getMc().font, Component.literal("R:" + r), x + 40, y + 8, 0xFFFF0000, true);
-        context.drawString(MC.getMc().font, Component.literal("G:" + g), x + 80, y + 8, 0xFF00FF00, true);
-        context.drawString(MC.getMc().font, Component.literal("B:" + b), x + 120, y + 8, 0xFF0000FF, true);
-        context.drawString(MC.getMc().font, Component.literal("A:" + a), x + 160, y + 8, 0xFFFFFFFF, true);
+        context .text(MC.getMc().font, Component.literal("R:" + r), x + 40, y + 8, 0xFFFF0000, true);
+        context .text(MC.getMc().font, Component.literal("G:" + g), x + 80, y + 8, 0xFF00FF00, true);
+        context .text(MC.getMc().font, Component.literal("B:" + b), x + 120, y + 8, 0xFF0000FF, true);
+        context .text(MC.getMc().font, Component.literal("A:" + a), x + 160, y + 8, 0xFFFFFFFF, true);
 
-        context.drawCenteredString(MC.getMc().font, Component.literal("ESC: cancel | ENTER: apply"), x + WIDTH / 2, y + HEIGHT - 12, 0xFF888888);
+        context .centeredText(MC.getMc().font, Component.literal("ESC: cancel | ENTER: apply"), x + WIDTH / 2, y + HEIGHT - 12, 0xFF888888);
 
-        super.render(context, mouseX, mouseY, delta);
+        super.extractRenderState(context, mouseX, mouseY, delta);
     }
 
     @Override
@@ -148,7 +149,7 @@ public class ColorPickerScreen extends Screen {
         double my = event.y();
         int button = event.button();
 
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             int screenWidth = MC.getMc().getWindow().getGuiScaledWidth();
             int screenHeight = MC.getMc().getWindow().getGuiScaledHeight();
             int x = (screenWidth - WIDTH) / 2;
@@ -239,12 +240,12 @@ public class ColorPickerScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         if (event.isEscape()) {
-            Minecraft.getInstance().setScreen(parent);
+            Minecraft.getInstance().setScreenAndShow(parent);
             return true;
         }
         if (event.isConfirmation()) {
             apply();
-            Minecraft.getInstance().setScreen(parent);
+            Minecraft.getInstance().setScreenAndShow(parent);
             return true;
         }
         return super.keyPressed(event);

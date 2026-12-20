@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.ciallo.api.Listener3;
 import com.ciallo.module.Category;
 import com.ciallo.module.Module;
@@ -47,7 +47,7 @@ public class DamageHud extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         if (MC.getMc().player == null || MC.getMc().level == null) {
             lastHealth = -1.0f;
             totalDamage = 0.0f;
@@ -81,7 +81,7 @@ public class DamageHud extends AbstractHudModule implements Listener3 {
         context.pose().pushMatrix();
         context.pose().translate(posX, posY);
         context.pose().scale(scale.getFloat(), scale.getFloat());
-        context.drawString(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
+        context .text(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
         context.pose().popMatrix();
     }
 

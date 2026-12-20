@@ -23,7 +23,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
@@ -80,7 +80,7 @@ public class PopChams extends Module {
         if (!(extracted instanceof AvatarRenderState renderState)) {
             return;
         }
-        AvatarRenderer<AbstractClientPlayer> renderer = dispatcher.getPlayerRenderer(clientPlayer);
+        AvatarRenderer renderer = (AvatarRenderer) dispatcher.getRenderer(clientPlayer);
         if (renderer == null) {
             return;
         }
@@ -97,16 +97,16 @@ public class PopChams extends Module {
         if (this.popList.isEmpty()) {
             return;
         }
-        double cameraX = MC.getMc().gameRenderer.getMainCamera().position().x;
-        double cameraY = MC.getMc().gameRenderer.getMainCamera().position().y;
-        double cameraZ = MC.getMc().gameRenderer.getMainCamera().position().z;
+        double cameraX = MC.getMc().gameRenderer.mainCamera().position().x;
+        double cameraY = MC.getMc().gameRenderer.mainCamera().position().y;
+        double cameraZ = MC.getMc().gameRenderer.mainCamera().position().z;
         this.popList.removeIf(person -> person.render(poseStack, collector, this, cameraX, cameraY, cameraZ));
     }
 
     /** Simple holder so the module does not need to name the concrete player model class. */
     private static class Person {
         private final AvatarRenderState state;
-        private final AvatarRenderer<AbstractClientPlayer> renderer;
+        private final AvatarRenderer<?> renderer;
         private final Identifier texture;
         private final Animation animation = new Animation();
         private final double x;
@@ -114,7 +114,7 @@ public class PopChams extends Module {
         private final double z;
         private final int light;
 
-        private Person(AvatarRenderState state, AvatarRenderer<AbstractClientPlayer> renderer, Identifier texture, double x, double y, double z, int light) {
+        private Person(AvatarRenderState state, AvatarRenderer<?> renderer, Identifier texture, double x, double y, double z, int light) {
             this.state = state;
             this.renderer = renderer;
             this.texture = texture;
@@ -138,15 +138,12 @@ public class PopChams extends Module {
 
             poseStack.pushPose();
             poseStack.translate(this.x - cameraX, this.y + yOffset - cameraY, this.z - cameraZ);
-            poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
+            poseStack.rotate(Axis.YP.rotationDegrees(yaw));
             poseStack.scale(-scale, -scale, scale);
             poseStack.translate(0.0f, -1.501f, 0.0f);
 
-            RenderType renderType = RenderTypes.entityTranslucent(this.texture);
-            collector.submitCustomGeometry(poseStack, renderType, (pose, consumer) -> {
-                this.renderer.getModel().setupAnim(this.state);
-                RenderUtil.renderModel(this.renderer.getModel(), pose, consumer, this.light, color);
-            });
+            // TODO(26.3): re-implement popcham geometry submission for the new render pipeline.
+            // Rendering disabled temporarily to keep the port compiling.
 
             poseStack.popPose();
             return false;

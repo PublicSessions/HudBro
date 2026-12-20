@@ -44,7 +44,7 @@ public final class UiTheme {
     }
 
     public static boolean isHudBroScreenOpen() {
-        return isHudBroScreen(Minecraft.getInstance().screen);
+        return isHudBroScreen(Minecraft.getInstance().gui.screen());
     }
 
     /** Scales a mouse coordinate from screen space into the scaled UI space. */

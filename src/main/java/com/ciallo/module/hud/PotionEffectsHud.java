@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.effect.MobEffectInstance;
 import com.ciallo.api.Listener3;
@@ -40,7 +40,7 @@ public class PotionEffectsHud extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         if (MC.getMc().player == null) return;
 
         int posX = getX();
@@ -65,7 +65,7 @@ public class PotionEffectsHud extends AbstractHudModule implements Listener3 {
 
             String name = effect.getEffect().value().getDisplayName().getString();
             String duration = formatDuration(effect.getDuration());
-            context.drawString(MC.getMc().font, name + " " + duration, (int) (2 * s), currentY + (int) (1 * s), txtColor, shadow.getValue());
+            context .text(MC.getMc().font, name + " " + duration, (int) (2 * s), currentY + (int) (1 * s), txtColor, shadow.getValue());
 
             currentY += rowHeight;
         }

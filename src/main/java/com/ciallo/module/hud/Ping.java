@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -38,7 +38,7 @@ public class Ping extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         int posX = getX();
         int posY = getY();
         String text = getText();
@@ -46,7 +46,7 @@ public class Ping extends AbstractHudModule implements Listener3 {
         context.pose().pushMatrix();
         context.pose().translate(posX, posY);
         context.pose().scale(scale.getFloat(), scale.getFloat());
-        context.drawString(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
+        context .text(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
         context.pose().popMatrix();
     }
 

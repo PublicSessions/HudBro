@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import com.ciallo.api.Listener3;
@@ -37,7 +37,7 @@ public class InventoryViewer extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         int posX = getX();
         int posY = getY();
 
@@ -63,7 +63,7 @@ public class InventoryViewer extends AbstractHudModule implements Listener3 {
 
         if (MC.getMc().player == null) {
             if (editorMode) {
-                context.drawString(MC.getMc().font, "Inventory", 4, 4, -1184275, true);
+                context .text(MC.getMc().font, "Inventory", 4, 4, -1184275, true);
             }
             context.pose().popMatrix();
             return;
@@ -75,8 +75,8 @@ public class InventoryViewer extends AbstractHudModule implements Listener3 {
             int slotX = 1 + slotIndex % 9 * 18;
             int slotY = 1 + slotIndex / 9 * 18;
             if (!item.isEmpty()) {
-                context.renderItem(item, slotX, slotY);
-                context.renderItemDecorations(MC.getMc().font, item, slotX, slotY, null);
+                context .item(item, slotX, slotY);
+                context .itemDecorations(MC.getMc().font, item, slotX, slotY, null);
             }
         }
 

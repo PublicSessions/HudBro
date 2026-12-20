@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import com.ciallo.api.Listener3;
 import com.ciallo.module.Category;
@@ -36,7 +36,7 @@ public class CoordsHud extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         if (MC.getMc().player == null) {
             return;
         }
@@ -53,7 +53,7 @@ public class CoordsHud extends AbstractHudModule implements Listener3 {
         double pz = MC.getMc().player.getZ();
         String template = format.getValue();
         String text = template.replace("{x}", String.format("%.1f", px)).replace("{y}", String.format("%.1f", py)).replace("{z}", String.format("%.1f", pz));
-        context.drawString(MC.getMc().font, text, 0, 0, color.getColor(), true);
+        context .text(MC.getMc().font, text, 0, 0, color.getColor(), true);
         lastWidth = Math.round(MC.getMc().font.width(text) * scale.getFloat() + 1);
         lastHeight = Math.round(9.0f * scale.getFloat());
 

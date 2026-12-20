@@ -14,11 +14,11 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public class MixinChatComponent {
 
     @ModifyVariable(
-            method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
+            method = "addPlayerMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
             at = @At("HEAD"),
             argsOnly = true
     )
-    private Component hudbro$replaceNickInMessage(Component message) {
+    private Component hudbro$replaceNickInPlayerMessage(Component message) {
         Nick nick = Nick.INSTANCE;
         if (nick == null || !nick.isEnabled() || !nick.shouldReplaceInChat()) {
             return message;
@@ -27,11 +27,24 @@ public class MixinChatComponent {
     }
 
     @ModifyVariable(
-            method = "addMessage(Lnet/minecraft/network/chat/Component;)V",
+            method = "addServerSystemMessage(Lnet/minecraft/network/chat/Component;)V",
             at = @At("HEAD"),
             argsOnly = true
     )
-    private Component hudbro$replaceNickInSimpleMessage(Component message) {
+    private Component hudbro$replaceNickInServerSystem(Component message) {
+        Nick nick = Nick.INSTANCE;
+        if (nick == null || !nick.isEnabled() || !nick.shouldReplaceInChat()) {
+            return message;
+        }
+        return nick.replaceComponent(message);
+    }
+
+    @ModifyVariable(
+            method = "addClientSystemMessage(Lnet/minecraft/network/chat/Component;)V",
+            at = @At("HEAD"),
+            argsOnly = true
+    )
+    private Component hudbro$replaceNickInClientSystem(Component message) {
         Nick nick = Nick.INSTANCE;
         if (nick == null || !nick.isEnabled() || !nick.shouldReplaceInChat()) {
             return message;

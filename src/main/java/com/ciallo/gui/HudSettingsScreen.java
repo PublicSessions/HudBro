@@ -1,10 +1,11 @@
 package com.ciallo.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 
 
@@ -80,7 +81,7 @@ public class HudSettingsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         openTicks++;
         float uiScale = UiTheme.scale();
 
@@ -127,7 +128,7 @@ public class HudSettingsScreen extends Screen {
         context.fill(panelX + PANEL_WIDTH - 1, panelY, panelX + PANEL_WIDTH, panelY + panelHeight, (borderAlpha << 24) | (UiTheme.accent() & 0xFFFFFF));
 
         context.fill(panelX + 1, panelY + 1, panelX + PANEL_WIDTH - 1, panelY + HEADER_HEIGHT, UiTheme.panel(255, 0.75f * fadeIn));
-        context.drawCenteredString(MC.getMc().font, Component.literal(module.getName() + " Settings"), panelX + PANEL_WIDTH / 2, panelY + 10, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF));
+        context .centeredText(MC.getMc().font, Component.literal(module.getName() + " Settings"), panelX + PANEL_WIDTH / 2, panelY + 10, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF));
 
         int settingsY = panelY + HEADER_HEIGHT;
         int visibleHeight = panelHeight - HEADER_HEIGHT - FOOTER_HEIGHT - PADDING;
@@ -161,7 +162,7 @@ public class HudSettingsScreen extends Screen {
         }
 
         context.fill(panelX + 1, panelY + panelHeight - FOOTER_HEIGHT - 1, panelX + PANEL_WIDTH - 1, panelY + panelHeight - 1, UiTheme.panel(255, 0.75f * fadeIn));
-        context.drawString(MC.getMc().font, parent != null ? "ESC = back" : "ESC = close", panelX + PADDING, panelY + panelHeight - FOOTER_HEIGHT / 2 - 2, (int)(200 * fadeIn) << 24 | 0xFFAAAAAA, true);
+        context .text(MC.getMc().font, parent != null ? "ESC = back" : "ESC = close", panelX + PADDING, panelY + panelHeight - FOOTER_HEIGHT / 2 - 2, (int)(200 * fadeIn) << 24 | 0xFFAAAAAA, true);
 
         // Clickable exit, so the screen can always be left even if a key is being swallowed.
         int buttonWidth = 44;
@@ -172,7 +173,7 @@ public class HudSettingsScreen extends Screen {
         int buttonBorder = buttonHovered ? UiTheme.accent(fadeIn) : UiTheme.accent(0.6f * fadeIn);
         context.fill(buttonX, buttonY, buttonX + buttonWidth, buttonY + 1, buttonBorder);
         context.fill(buttonX, buttonY + 13, buttonX + buttonWidth, buttonY + 14, buttonBorder);
-        context.drawCenteredString(MC.getMc().font, Component.literal(parent != null ? "Back" : "Done"), buttonX + buttonWidth / 2, buttonY + 3, 0xFFFFFFFF);
+        context .centeredText(MC.getMc().font, Component.literal(parent != null ? "Back" : "Done"), buttonX + buttonWidth / 2, buttonY + 3, 0xFFFFFFFF);
 
         pose.popMatrix();
     }
@@ -192,15 +193,15 @@ public class HudSettingsScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         // Blur may only be requested once per frame, so it lives here and not in render().
         if (UiTheme.blurEnabled()) {
-            this.renderBlurredBackground(context);
+            this.extractBlurredBackground(context);
         }
         context.fill(0, 0, context.guiWidth(), context.guiHeight(), 0x20101010);
     }
 
-    private void renderNumberSetting(GuiGraphics context, int panelX, int y, NumberSetting setting, int mouseX, int mouseY, float fadeIn, int idx) {
+    private void renderNumberSetting(GuiGraphicsExtractor context, int panelX, int y, NumberSetting setting, int mouseX, int mouseY, float fadeIn, int idx) {
         int x = panelX + PADDING;
         int width = PANEL_WIDTH - PADDING * 2;
         int valueWidth = 45;
@@ -208,15 +209,15 @@ public class HudSettingsScreen extends Screen {
         int barWidth = width - labelWidth - valueWidth - 5;
 
         String displayValue = (typingSettingIdx == idx) ? typingBuffer : String.format("%.1f", setting.getValue());
-        context.drawString(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
-        context.drawString(MC.getMc().font, Component.literal(displayValue), x + width - valueWidth, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
+        context .text(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
+        context .text(MC.getMc().font, Component.literal(displayValue), x + width - valueWidth, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
 
         if (typingSettingIdx == idx) {
             cursorBlinkTimer++;
             if ((cursorBlinkTimer / 12) % 2 == 0) {
                 String before = typingBuffer.substring(0, Math.min(cursorPosition, typingBuffer.length()));
                 int cx = x + width - valueWidth + MC.getMc().font.width(before);
-                context.drawString(MC.getMc().font, "|", cx, y + 8, (int)(255 * fadeIn) << 24 | 0xFFFFFFFF, true);
+                context .text(MC.getMc().font, "|", cx, y + 8, (int)(255 * fadeIn) << 24 | 0xFFFFFFFF, true);
             }
         }
 
@@ -238,10 +239,10 @@ public class HudSettingsScreen extends Screen {
         context.fill(handleX, barY - 3, handleX + 3, barY + 7, handleColor);
     }
 
-    private void renderColorSetting(GuiGraphics context, int panelX, int y, ColorSetting setting, int mouseX, int mouseY, float fadeIn) {
+    private void renderColorSetting(GuiGraphicsExtractor context, int panelX, int y, ColorSetting setting, int mouseX, int mouseY, float fadeIn) {
         int x = panelX + PADDING;
         int width = PANEL_WIDTH - PADDING * 2;
-        context.drawString(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
+        context .text(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
 
         int colorBoxX = x + width - 30;
         int colorBoxY = y + 4;
@@ -252,31 +253,31 @@ public class HudSettingsScreen extends Screen {
         context.fill(colorBoxX, colorBoxY + 11, colorBoxX + 25, colorBoxY + 12, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF));
     }
 
-    private void renderTextSetting(GuiGraphics context, int panelX, int y, TextSetting setting, int mouseX, int mouseY, float fadeIn, int idx) {
+    private void renderTextSetting(GuiGraphicsExtractor context, int panelX, int y, TextSetting setting, int mouseX, int mouseY, float fadeIn, int idx) {
         int x = panelX + PADDING;
         int width = PANEL_WIDTH - PADDING * 2;
         int valueWidth = width - 60;
 
         String displayValue = (typingSettingIdx == idx) ? typingBuffer : setting.getValue();
-        context.drawString(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
-        context.drawString(MC.getMc().font, Component.literal(displayValue), x + 55, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
+        context .text(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
+        context .text(MC.getMc().font, Component.literal(displayValue), x + 55, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
 
         if (typingSettingIdx == idx) {
             cursorBlinkTimer++;
             if ((cursorBlinkTimer / 12) % 2 == 0) {
                 String before = typingBuffer.substring(0, Math.min(cursorPosition, typingBuffer.length()));
                 int cx = x + 55 + MC.getMc().font.width(before);
-                context.drawString(MC.getMc().font, "|", cx, y + 8, (int)(255 * fadeIn) << 24 | 0xFFFFFFFF, true);
+                context .text(MC.getMc().font, "|", cx, y + 8, (int)(255 * fadeIn) << 24 | 0xFFFFFFFF, true);
             }
         }
     }
 
-    private void renderBooleanSetting(GuiGraphics context, int panelX, int y, BooleanSetting setting, int mouseX, int mouseY, float fadeIn, int idx) {
+    private void renderBooleanSetting(GuiGraphicsExtractor context, int panelX, int y, BooleanSetting setting, int mouseX, int mouseY, float fadeIn, int idx) {
         int x = panelX + PADDING;
         int width = PANEL_WIDTH - PADDING * 2;
         int boxSize = 10;
 
-        context.drawString(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
+        context .text(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
 
         int boxX = x + width - boxSize - 30;
         int boxY = y + 8;
@@ -287,13 +288,13 @@ public class HudSettingsScreen extends Screen {
         context.fill(boxX, boxY + boxSize - 1, boxX + boxSize, boxY + boxSize, 0xFF333333);
 
         String text = setting.getValue() ? "ON" : "OFF";
-        context.drawString(MC.getMc().font, Component.literal(text), boxX + boxSize + 5, y + 8, setting.getValue() ? (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF) : (int)(200 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
+        context .text(MC.getMc().font, Component.literal(text), boxX + boxSize + 5, y + 8, setting.getValue() ? (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF) : (int)(200 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
     }
 
-    private void renderEnumSetting(GuiGraphics context, int panelX, int y, EnumSetting<?> setting, float fadeIn) {
+    private void renderEnumSetting(GuiGraphicsExtractor context, int panelX, int y, EnumSetting<?> setting, float fadeIn) {
         int x = panelX + PADDING;
         int width = PANEL_WIDTH - PADDING * 2;
-        context.drawString(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
+        context .text(MC.getMc().font, Component.literal(setting.getName()), x, y + 8, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
 
         String value = setting.getNameValue();
         int boxWidth = 90;
@@ -302,7 +303,7 @@ public class HudSettingsScreen extends Screen {
         context.fill(boxX, boxY, boxX + boxWidth, boxY + 14, (int)(120 * fadeIn) << 24 | 0xDDDDDD);
         context.fill(boxX, boxY, boxX + boxWidth, boxY + 1, (int)(200 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF));
         context.fill(boxX, boxY + 13, boxX + boxWidth, boxY + 14, (int)(200 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF));
-        context.drawString(MC.getMc().font, Component.literal(value), boxX + boxWidth - MC.getMc().font.width(value) - 4, y + 7, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
+        context .text(MC.getMc().font, Component.literal(value), boxX + boxWidth - MC.getMc().font.width(value) - 4, y + 7, (int)(255 * fadeIn) << 24 | (UiTheme.accent() & 0xFFFFFF), true);
     }
 
     private boolean isMouseOverEnumSetting(int mouseX, int mouseY, int settingIdx) {
@@ -476,9 +477,9 @@ public class HudSettingsScreen extends Screen {
         double my = UiTheme.toUi(event.y());
         int button = event.button();
 
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             if (isMouseOverExitButton(mx, my)) {
-                Minecraft.getInstance().setScreen(parent);
+                Minecraft.getInstance().setScreenAndShow(parent);
                 return true;
             }
             if (isMouseOverHeader((int) mx, (int) my)) {
@@ -499,7 +500,7 @@ public class HudSettingsScreen extends Screen {
                     }
                 } else if (setting instanceof ColorSetting color) {
                     if (isMouseOverColorBox((int) mx, (int) my, idx)) {
-                        Minecraft.getInstance().setScreen(new ColorPickerScreen(color, this, HudConfig::save));
+                        Minecraft.getInstance().setScreenAndShow(new ColorPickerScreen(color, this, HudConfig::save));
                         return true;
                     }
                 } else if (setting instanceof BooleanSetting bool) {
@@ -517,7 +518,7 @@ public class HudSettingsScreen extends Screen {
                 }
                 idx++;
             }
-        } else if (button == 1) {
+        } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
             int idx = 0;
             for (Setting setting : module.getSettings()) {
                 if (setting instanceof NumberSetting num) {
@@ -596,7 +597,7 @@ public class HudSettingsScreen extends Screen {
             typingSettingIdx = -1;
             typingBuffer = "";
             cursorPosition = 0;
-            Minecraft.getInstance().setScreen(parent);
+            Minecraft.getInstance().setScreenAndShow(parent);
             return true;
         }
 
@@ -771,8 +772,8 @@ public class HudSettingsScreen extends Screen {
     private boolean isCtrlDown() {
         long window = getWindowHandle();
         if (window == 0) return false;
-        return org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_CONTROL) == org.lwjgl.glfw.GLFW.GLFW_PRESS
-            || org.lwjgl.glfw.GLFW.glfwGetKey(window, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_CONTROL) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        return (com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL)?1:0) == 1
+            || (com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_RCONTROL)?1:0) == 1;
     }
 
     private void applySlider(int mouseX, NumberSetting setting) {

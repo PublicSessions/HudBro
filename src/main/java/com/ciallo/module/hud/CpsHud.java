@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import com.ciallo.api.Listener3;
 import com.ciallo.module.Category;
@@ -44,7 +44,7 @@ public class CpsHud extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         long now = System.currentTimeMillis();
         boolean leftDown = isLeftDown();
         boolean rightDown = isRightDown();
@@ -72,28 +72,20 @@ public class CpsHud extends AbstractHudModule implements Listener3 {
         context.pose().pushMatrix();
         context.pose().translate(posX, posY);
         context.pose().scale(scale.getFloat(), scale.getFloat());
-        context.drawString(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
+        context .text(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
         context.pose().popMatrix();
     }
 
     private static boolean isLeftDown() {
         Minecraft client = Minecraft.getInstance();
         if (client == null) return false;
-        long h = org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
-        if (h == 0) {
-            return client.mouseHandler != null && client.mouseHandler.isLeftPressed();
-        }
-        return org.lwjgl.glfw.GLFW.glfwGetMouseButton(h, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        return client.mouseHandler != null && client.mouseHandler.isLeftPressed();
     }
 
     private static boolean isRightDown() {
         Minecraft client = Minecraft.getInstance();
         if (client == null) return false;
-        long h = org.lwjgl.glfw.GLFW.glfwGetCurrentContext();
-        if (h == 0) {
-            return client.mouseHandler != null && client.mouseHandler.isRightPressed();
-        }
-        return org.lwjgl.glfw.GLFW.glfwGetMouseButton(h, org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_RIGHT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        return client.mouseHandler != null && client.mouseHandler.isRightPressed();
     }
 
     private String getText() {

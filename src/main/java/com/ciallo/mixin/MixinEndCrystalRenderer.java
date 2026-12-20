@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.entity.EnderDragonRenderer;
 import net.minecraft.client.renderer.entity.state.EndCrystalRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -40,12 +40,8 @@ public abstract class MixinEndCrystalRenderer {
     @Final
     private EndCrystalModel model;
 
-    @Shadow
-    @Final
-    private static RenderType RENDER_TYPE;
-
     @Inject(
-            method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+            method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
             at = @At("HEAD"),
             cancellable = true
     )
@@ -75,7 +71,7 @@ public abstract class MixinEndCrystalRenderer {
         // Keep the vanilla cutout render type unless the tint is transparent, so the default look
         // stays exactly the same and translucent sorting is only used when alpha is wanted.
         RenderType renderType = (color >>> 24) >= 255
-                ? RENDER_TYPE
+                ? RenderTypes.entityCutout(END_CRYSTAL_LOCATION)
                 : RenderTypes.entityTranslucent(END_CRYSTAL_LOCATION);
 
         poseStack.pushPose();
@@ -89,10 +85,7 @@ public abstract class MixinEndCrystalRenderer {
                 renderType,
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                color,
-                null,
-                state.outlineColor,
-                null
+                state.outlineColor
         );
         poseStack.popPose();
 

@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.PrimedTnt;
@@ -89,7 +89,7 @@ public class TntHud extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         Minecraft client = MC.getMc();
         if (client.level == null || client.player == null) return;
 
@@ -159,7 +159,7 @@ public class TntHud extends AbstractHudModule implements Listener3 {
                         context.fill(0, 0, barWidth, barHeight, 0xAA000000);
                         context.fill(1, 1, (int) ((barWidth - 2) * progress) + 1, barHeight - 1, color.getColor());
                     } else {
-                        context.drawString(client.font, text, 0, 0, color.getColor(), shadow.getValue());
+                        context .text(client.font, text, 0, 0, color.getColor(), shadow.getValue());
                     }
 
                     context.pose().popMatrix();
@@ -211,7 +211,7 @@ public class TntHud extends AbstractHudModule implements Listener3 {
         return rows;
     }
 
-    private void renderList(GuiGraphics context) {
+    private void renderList(GuiGraphicsExtractor context) {
         List<TntRow> rows = buildRows();
         context.pose().pushMatrix();
         context.pose().translate(getX(), getY());
@@ -229,12 +229,12 @@ public class TntHud extends AbstractHudModule implements Listener3 {
                     context.fill(1, rowY + barYOffset + 1, 1 + fillWidth, rowY + barYOffset + LIST_BAR_HEIGHT - 1, color.getColor());
                 }
                 if (!row.text.isEmpty()) {
-                    context.drawString(MC.getMc().font, row.text, LIST_BAR_WIDTH + LIST_BAR_GAP, rowY, color.getColor(), shadow.getValue());
+                    context .text(MC.getMc().font, row.text, LIST_BAR_WIDTH + LIST_BAR_GAP, rowY, color.getColor(), shadow.getValue());
                 }
             }
         } else {
             for (int i = 0; i < rows.size(); i++) {
-                context.drawString(MC.getMc().font, rows.get(i).text, 0, i * lineHeight, color.getColor(), shadow.getValue());
+                context .text(MC.getMc().font, rows.get(i).text, 0, i * lineHeight, color.getColor(), shadow.getValue());
             }
         }
 

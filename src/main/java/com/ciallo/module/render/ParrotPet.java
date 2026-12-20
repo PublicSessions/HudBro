@@ -69,8 +69,7 @@ public class ParrotPet extends Module {
                 model.renderType(ParrotRenderer.getVariantTexture(variant)),
                 avatar.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                avatar.outlineColor,
-                null
+                -1
         );
         poseStack.popPose();
     }

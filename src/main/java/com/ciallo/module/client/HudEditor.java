@@ -21,7 +21,7 @@ public class HudEditor extends Module {
 
     @Override
     public void onEnable() {
-        MC.getMc().setScreen(new HudEditorScreen());
+        MC.getMc().setScreenAndShow(new HudEditorScreen());
         this.setFlag3(false);
     }
 }

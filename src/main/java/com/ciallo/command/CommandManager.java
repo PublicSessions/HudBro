@@ -3,7 +3,6 @@ package com.ciallo.command;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
@@ -20,6 +19,9 @@ import com.ciallo.HudBro;
 
 import java.util.concurrent.CompletableFuture;
 
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
+
 /**
  * HudBro commands:
  * <ul>
@@ -33,24 +35,24 @@ import java.util.concurrent.CompletableFuture;
 public class CommandManager {
     public static void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-            dispatcher.register(ClientCommandManager.literal("hudbro")
+            dispatcher.register(literal("hudbro")
                 .executes(context -> {
-                    Minecraft.getInstance().setScreen(new HudMainScreen());
+                    Minecraft.getInstance().setScreenAndShow(new HudMainScreen());
                     return 1;
                 })
-                .then(ClientCommandManager.literal("editor")
+                .then(literal("editor")
                     .executes(context -> {
-                        Minecraft.getInstance().setScreen(new HudEditorScreen());
+                        Minecraft.getInstance().setScreenAndShow(new HudEditorScreen());
                         return 1;
                     })
                 )
-                .then(ClientCommandManager.literal("settings")
+                .then(literal("settings")
                     .executes(context -> {
-                        Minecraft.getInstance().setScreen(new HudMainScreen());
+                        Minecraft.getInstance().setScreenAndShow(new HudMainScreen());
                         return 1;
                     })
                 )
-                .then(ClientCommandManager.argument("module", StringArgumentType.word())
+                .then(argument("module", StringArgumentType.word())
                     .suggests(HudCommandSuggestionProvider.INSTANCE)
                     .executes(context -> {
                         String moduleName = StringArgumentType.getString(context, "module");
@@ -64,7 +66,7 @@ public class CommandManager {
                         sendFeedback(module.getName() + " toggled: " + (module.isEnabled() ? "ON" : "OFF"));
                         return 1;
                     })
-                    .then(ClientCommandManager.literal("setting")
+                    .then(literal("setting")
                             .executes(context -> {
                                 String moduleName = StringArgumentType.getString(context, "module");
                                 var module = ModuleManager.INSTANCE.getModuleByName(moduleName);
@@ -90,7 +92,7 @@ public class CommandManager {
     private static void sendFeedback(String message) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
-            player.displayClientMessage(Component.literal(message), false);
+            player.sendSystemMessage(Component.literal(message));
         }
     }
 

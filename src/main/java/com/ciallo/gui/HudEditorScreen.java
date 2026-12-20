@@ -1,7 +1,8 @@
 package com.ciallo.gui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -62,7 +63,7 @@ public class HudEditorScreen extends Screen {
     }
 
     public static boolean isActive() {
-        return MC.getMc().screen instanceof HudEditorScreen;
+        return MC.getMc().gui.screen() instanceof HudEditorScreen;
     }
 
     private List<AbstractHudModule> hudList() {
@@ -99,7 +100,7 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         this.mouseX = mouseX;
         this.mouseY = mouseY;
 
@@ -120,19 +121,19 @@ public class HudEditorScreen extends Screen {
             int x = draggedModule.getX();
             int y = draggedModule.getY();
             context.fill(x, y, x + draggedModule.getWidth(), y + draggedModule.getHeight(), 0x40FFFFFF);
-            context.drawString(MC.getMc().font, draggedModule.getName(), x, y - 10, 0xFFFFFFFF, true);
+            context .text(MC.getMc().font, draggedModule.getName(), x, y - 10, 0xFFFFFFFF, true);
         }
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         // Blur may only be requested once per frame, so it lives here and not in render().
         if (UiTheme.blurEnabled()) {
-            this.renderBlurredBackground(context);
+            this.extractBlurredBackground(context);
         }
     }
 
-    private void renderHudElements(GuiGraphics context, float delta) {
+    private void renderHudElements(GuiGraphicsExtractor context, float delta) {
         boolean showDisabled = GlobalConfig.editorShowDisabled.getValue();
         for (AbstractHudModule hud : hudList()) {
             hud.setEditorMode(true);
@@ -153,7 +154,7 @@ public class HudEditorScreen extends Screen {
                 int w = Math.max(hud.getWidth(), 4);
                 int h = Math.max(hud.getHeight(), 4);
                 context.fill(x, y, x + w, y + h, 0x60000000);
-                context.drawString(MC.getMc().font, hud.getName(), x, y + h + 2, 0xFFFF5555, true);
+                context .text(MC.getMc().font, hud.getName(), x, y + h + 2, 0xFFFF5555, true);
             }
         }
 
@@ -163,7 +164,7 @@ public class HudEditorScreen extends Screen {
         }
     }
 
-    private void renderPanel(GuiGraphics context, int mouseX, int mouseY) {
+    private void renderPanel(GuiGraphicsExtractor context, int mouseX, int mouseY) {
         List<AbstractHudModule> huds = hudList();
         int rows = visibleRows(huds.size());
         int height = panelHeight(huds.size());
@@ -180,7 +181,7 @@ public class HudEditorScreen extends Screen {
         context.fill(panelX, panelY, panelX + 1, panelY + height, UiTheme.accent(0.7f));
         context.fill(panelX + PANEL_WIDTH - 1, panelY, panelX + PANEL_WIDTH, panelY + height, UiTheme.accent(0.7f));
         context.fill(panelX + 1, panelY + 1, panelX + PANEL_WIDTH - 1, panelY + HEADER_HEIGHT, UiTheme.panel(255, 0.8f));
-        context.drawString(MC.getMc().font, "HUD Editor", panelX + 4, panelY + 4, 0xFFFFFFFF, true);
+        context .text(MC.getMc().font, "HUD Editor", panelX + 4, panelY + 4, 0xFFFFFFFF, true);
 
         int listTop = panelY + HEADER_HEIGHT;
         for (int i = 0; i < rows; i++) {
@@ -213,7 +214,7 @@ public class HudEditorScreen extends Screen {
             while (MC.getMc().font.width(name) > maxNameWidth && name.length() > 1) {
                 name = name.substring(0, name.length() - 1);
             }
-            context.drawString(MC.getMc().font, name, boxX + CHECKBOX_SIZE + 4, rowY + 3, on ? 0xFFFFFFFF : 0xFF9E9E9E, true);
+            context .text(MC.getMc().font, name, boxX + CHECKBOX_SIZE + 4, rowY + 3, on ? 0xFFFFFFFF : 0xFF9E9E9E, true);
         }
 
         if (maxScroll > 0) {
@@ -224,7 +225,7 @@ public class HudEditorScreen extends Screen {
             context.fill(trackX, barY, trackX + 2, barY + barHeight, UiTheme.accent(0.75f));
         }
 
-        context.drawString(MC.getMc().font, "LMB=move RMB=settings", panelX + 4, panelY + height - 11, 0xFFBDBDBD, true);
+        context .text(MC.getMc().font, "LMB=move RMB=settings", panelX + 4, panelY + height - 11, 0xFFBDBDBD, true);
         renderDisabledToggle(context, panelX, panelY + height - FOOTER_HEIGHT + 2, mouseX, mouseY);
     }
 
@@ -234,7 +235,7 @@ public class HudEditorScreen extends Screen {
                 && mouseY <= panelY() + panelHeight(hudList().size()) - FOOTER_HEIGHT + 14;
     }
 
-    private void renderDisabledToggle(GuiGraphics context, int panelX, int buttonY, int mouseX, int mouseY) {
+    private void renderDisabledToggle(GuiGraphicsExtractor context, int panelX, int buttonY, int mouseX, int mouseY) {
         boolean on = GlobalConfig.editorShowDisabled.getValue();
         boolean hovered = showDisabledButtonHovered(mouseX, mouseY);
         String label = on ? "Show disabled: ON" : "Show disabled: OFF";
@@ -242,7 +243,7 @@ public class HudEditorScreen extends Screen {
         int border = hovered ? UiTheme.accent(1.0f) : UiTheme.accent(0.6f);
         context.fill(panelX + 4, buttonY, panelX + PANEL_WIDTH - 4, buttonY + 1, border);
         context.fill(panelX + 4, buttonY + 11, panelX + PANEL_WIDTH - 4, buttonY + 12, border);
-        context.drawString(MC.getMc().font, label, panelX + 8, buttonY + 3, on ? 0xFF7CFF7C : 0xFFCCCCCC, true);
+        context .text(MC.getMc().font, label, panelX + 8, buttonY + 3, on ? 0xFF7CFF7C : 0xFFCCCCCC, true);
     }
 
     /** Row index under the cursor, or -1. */
@@ -302,14 +303,14 @@ public class HudEditorScreen extends Screen {
         double my = event.y();
         int button = event.button();
 
-        if (button == 0 && overHeader(mx, my)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && overHeader(mx, my)) {
             draggingPanel = true;
             panelDragStartX = (int) mx;
             panelDragStartY = (int) my;
             return true;
         }
 
-        if (button == 0 && showDisabledButtonHovered((int) mx, (int) my)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && showDisabledButtonHovered((int) mx, (int) my)) {
             GlobalConfig.editorShowDisabled.setValue(!GlobalConfig.editorShowDisabled.getValue());
             GlobalConfig.save();
             return true;
@@ -319,7 +320,7 @@ public class HudEditorScreen extends Screen {
         if (rowIndex >= 0) {
             AbstractHudModule hud = hudList().get(rowIndex);
             selectedIndex = rowIndex;
-            if (button == 0) {
+            if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 // Click on the check box toggles the module, anywhere else starts moving it.
                 if (mx <= panelX() + 5 + CHECKBOX_SIZE + 3) {
                     hud.toggle();
@@ -336,14 +337,14 @@ public class HudEditorScreen extends Screen {
                 dragMouseY = (float) my;
                 return true;
             }
-            if (button == 1) {
-                Minecraft.getInstance().setScreen(new HudSettingsScreen(hud, this));
+            if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+                Minecraft.getInstance().setScreenAndShow(new HudSettingsScreen(hud, this));
                 return true;
             }
             return true;
         }
 
-        if (button == 0 && !overPanel(mx, my)) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT && !overPanel(mx, my)) {
             AbstractHudModule hud = hudAt(mx, my);
             if (hud != null) {
                 draggedModule = hud;
@@ -354,10 +355,10 @@ public class HudEditorScreen extends Screen {
             }
         }
         // Right clicking an element on the canvas opens its settings too.
-        if (button == 1 && !overPanel(mx, my)) {
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT && !overPanel(mx, my)) {
             AbstractHudModule hud = hudAt(mx, my);
             if (hud != null) {
-                Minecraft.getInstance().setScreen(new HudSettingsScreen(hud, this));
+                Minecraft.getInstance().setScreenAndShow(new HudSettingsScreen(hud, this));
                 return true;
             }
         }
@@ -458,7 +459,7 @@ public class HudEditorScreen extends Screen {
         List<AbstractHudModule> huds = hudList();
 
         if (event.isEscape()) {
-            MC.getMc().setScreen(null);
+            MC.getMc().setScreenAndShow(null);
             return true;
         }
 
@@ -502,7 +503,7 @@ public class HudEditorScreen extends Screen {
                 return true;
             }
             if (event.input() == 83) { // S
-                Minecraft.getInstance().setScreen(new HudSettingsScreen(hud, this));
+                Minecraft.getInstance().setScreenAndShow(new HudSettingsScreen(hud, this));
                 return true;
             }
         }

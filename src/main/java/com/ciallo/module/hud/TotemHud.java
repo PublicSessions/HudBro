@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,7 +34,7 @@ public class TotemHud extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         if (MC.getMc().player == null) {
             return;
         }
@@ -48,8 +48,8 @@ public class TotemHud extends AbstractHudModule implements Listener3 {
         context.pose().scale(scale.getFloat(), scale.getFloat());
 
         ItemStack totem = new ItemStack(Items.TOTEM_OF_UNDYING, 1);
-        context.renderItem(totem, 0, 0);
-        context.drawString(MC.getMc().font, Integer.toString(count), 16, 8, color.getColor(), true);
+        context .item(totem, 0, 0);
+        context .text(MC.getMc().font, Integer.toString(count), 16, 8, color.getColor(), true);
 
         context.pose().popMatrix();
     }

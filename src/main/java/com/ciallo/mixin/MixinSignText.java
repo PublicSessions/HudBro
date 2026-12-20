@@ -8,26 +8,44 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Nick: replaces the local player's name on sign text.
  */
 @Mixin(SignText.class)
 public class MixinSignText {
 
-    @Inject(method = "getMessage", at = @At("RETURN"), cancellable = true)
-    private void hudbro$replaceNickInSign(int line, boolean filtered, CallbackInfoReturnable<Component> cir) {
+    @Inject(method = "getMessages", at = @At("RETURN"), cancellable = true)
+    private void hudbro$replaceNickInSign(boolean filtered, CallbackInfoReturnable<List<Component>> cir) {
         Nick nick = Nick.INSTANCE;
         if (nick == null || !nick.isEnabled() || !nick.shouldReplaceInSigns()) {
             return;
         }
-        Component text = cir.getReturnValue();
-        if (text == null) {
+        List<Component> original = cir.getReturnValue();
+        if (original == null || original.isEmpty()) {
             return;
         }
-        String original = text.getString();
-        String processed = nick.replaceName(original);
-        if (processed != null && !processed.equals(original)) {
-            cir.setReturnValue(Component.literal(processed).setStyle(text.getStyle()));
+
+        List<Component> replaced = null;
+        for (int i = 0; i < original.size(); i++) {
+            Component text = original.get(i);
+            if (text == null) {
+                continue;
+            }
+            String value = text.getString();
+            String processed = nick.replaceName(value);
+            if (processed != null && !processed.equals(value)) {
+                if (replaced == null) {
+                    replaced = new ArrayList<>(original);
+                }
+                replaced.set(i, Component.literal(processed).setStyle(text.getStyle()));
+            }
+        }
+
+        if (replaced != null) {
+            cir.setReturnValue(replaced);
         }
     }
 }

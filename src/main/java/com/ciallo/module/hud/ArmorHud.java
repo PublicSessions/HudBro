@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 import com.ciallo.api.Listener3;
@@ -34,7 +34,7 @@ public class ArmorHud extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         int posX = getX();
         int posY = getY();
 
@@ -45,7 +45,7 @@ public class ArmorHud extends AbstractHudModule implements Listener3 {
         if (MC.getMc().player == null) {
             if (isEditorMode()) {
                 context.fill(0, 0, getWidth(), getHeight(), 1427445792);
-                context.drawString(MC.getMc().font, "Armor HUD", 4, 2, -1184275, shadow.getValue());
+                context .text(MC.getMc().font, "Armor HUD", 4, 2, -1184275, shadow.getValue());
             }
             context.pose().popMatrix();
             return;
@@ -55,8 +55,8 @@ public class ArmorHud extends AbstractHudModule implements Listener3 {
         for (int i = 3; i >= 0; i--) {
             ItemStack item = MC.getMc().player.getInventory().getItem(36 + i);
             if (!item.isEmpty()) {
-                context.renderItem(item, itemX + 2, 0);
-                context.renderItemDecorations(MC.getMc().font, item, itemX + 2, 0, null);
+                context .item(item, itemX + 2, 0);
+                context .itemDecorations(MC.getMc().font, item, itemX + 2, 0, null);
                 if (durability.getValue() && item.getMaxDamage() > 0) {
                     int maxDamage = item.getMaxDamage();
                     int damage = item.getDamageValue();
@@ -65,7 +65,7 @@ public class ArmorHud extends AbstractHudModule implements Listener3 {
                     String text = percent + "%";
                     int textWidth = MC.getMc().font.width(text);
                     int textX = itemX + 10 - textWidth / 2;
-                    context.drawString(MC.getMc().font, text, textX, 18, color, shadow.getValue());
+                    context .text(MC.getMc().font, text, textX, 18, color, shadow.getValue());
                 }
             } else if (isEditorMode()) {
                 context.fill(itemX + 2, 0, itemX + 18, 16, 0x22FFFFFF);

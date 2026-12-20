@@ -1,6 +1,6 @@
 package com.ciallo.module.hud;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.Minecraft;
 import com.ciallo.api.Listener3;
 import com.ciallo.module.Category;
@@ -56,7 +56,7 @@ public class ComboHud extends AbstractHudModule implements Listener3 {
     }
 
     @Override
-    public void render(GuiGraphics context, float partialTicks) {
+    public void render(GuiGraphicsExtractor context, float partialTicks) {
         var player = MC.getMc().player;
         if (player != null) {
             float health = player.getHealth();
@@ -79,7 +79,7 @@ public class ComboHud extends AbstractHudModule implements Listener3 {
         context.pose().pushMatrix();
         context.pose().translate(posX, posY);
         context.pose().scale(scale.getFloat(), scale.getFloat());
-        context.drawString(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
+        context .text(MC.getMc().font, text, 0, 0, color.getColor(), shadow.getValue());
         context.pose().popMatrix();
     }
 

@@ -1,42 +1,35 @@
 {
-	"required": true,
-	"package": "com.ciallo.mixin",
-	"compatibilityLevel": "JAVA_21",
-	"mixins": [
-	],
-	"client": [
-		"MixinCameraFreeLook",
-		"MixinChatComponent",
-		"MixinClientPacketListener",
-		"MixinDeathScreen",
-		"MixinEndCrystalRenderer",
-		"MixinEntityFire",
-		"MixinEntityFreeLook",
-		"MixinEntityRenderer",
-		"MixinEntityRendererNoRender",
-		"MixinEntityRenderDispatcherNoRender",
-		"MixinGameRendererNoRender",
-		"MixinGuiNoRender",
-		"MixinItemInHandRenderer",
-		"MixinLevelRenderer",
-		"MixinLevelWeather",
-		"MixinLightTextureNoRender",
-		"MixinLivingEntitySwing",
-		"MixinOptions",
-		"MixinParrotPet",
-		"MixinParticleEngineNoRender",
-		"MixinPlayerTabOverlay",
-		"MixinPlayerTeam",
-		"MixinScreenEffectAccess",
-		"MixinScreenEffectRenderer",
-		"MixinSignText",
-		"MixinToastManager",
-		"MixinTotemParticle"
-	],
-	"injectors": {
-		"defaultRequire": 1
-	},
-	"overwrites": {
-		"requireAnnotations": true
-	}
+  "required": true,
+  "package": "com.ciallo.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [],
+  "client": [
+    "MixinCameraFreeLook",
+    "MixinChatComponent",
+    "MixinClientPacketListener",
+    "MixinDeathScreen",
+    "MixinEndCrystalRenderer",
+    "MixinEntityFire",
+    "MixinEntityFreeLook",
+    "MixinEntityRenderer",
+    "MixinEntityRendererNoRender",
+    "MixinEntityRenderDispatcherNoRender",
+    "MixinGameRendererNoRender",
+    "MixinLevelRenderer",
+    "MixinLevelWeather",
+    "MixinOptions",
+    "MixinParrotPet",
+    "MixinParticleEngineNoRender",
+    "MixinPlayerTabOverlay",
+    "MixinPlayerTeam",
+    "MixinSignText",
+    "MixinToastManager",
+    "MixinTotemParticle"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
 }
