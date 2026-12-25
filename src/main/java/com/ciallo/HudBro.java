@@ -6,8 +6,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,10 +66,19 @@ import com.ciallo.module.render.Chams;
 public class HudBro implements ClientModInitializer {
     public static final String MOD_ID = "hudbro";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    private static Module pendingSettingsModule = null;
+    /**
+     * A screen requested by a command or a key bind. It is opened on the next client tick, after the
+     * chat screen (or whatever handled the input) has had its chance to close itself.
+     */
+    private static Screen pendingScreen = null;
+    private static boolean keyConflictsChecked = false;
+
+    public static void openScreen(Screen screen) {
+        pendingScreen = screen;
+    }
 
     public static void openSettingsScreen(Module module) {
-        pendingSettingsModule = module;
+        pendingScreen = new HudSettingsScreen(module);
     }
 
     @Override
@@ -138,10 +152,6 @@ public class HudBro implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(
                 net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD_ID, "hud"),
                 (context, deltaTracker) -> {
-                    if (pendingSettingsModule != null) {
-                        Minecraft.getInstance().setScreenAndShow(new HudSettingsScreen(pendingSettingsModule));
-                        pendingSettingsModule = null;
-                    }
                     for (AbstractHudModule hud : manager.getHudModules()) {
                         if (hud.isEnabled()) {
                             hud.render(context, deltaTracker.getGameTimeDeltaTicks());
@@ -160,6 +170,17 @@ public class HudBro implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Commands run from inside the chat screen. ChatScreen closes itself right after a
+            // command returns, so opening a screen directly from the command would be undone
+            // immediately; open queued screens here, on the following tick.
+            Screen queued = pendingScreen;
+            if (queued != null) {
+                pendingScreen = null;
+                if (client.player != null) {
+                    client.gui.setScreen(queued);
+                }
+            }
+            migrateConflictingEditorKey(client);
             if (Chams.INSTANCE != null && Chams.INSTANCE.isEnabled()) {
                 Chams.INSTANCE.onTick();
             }
@@ -176,12 +197,22 @@ public class HudBro implements ClientModInitializer {
             }
             while (KeyBinds.OPEN_MENU.consumeClick()) {
                 if (client.gui.screen() == null && client.player != null) {
-                    client.setScreenAndShow(new HudMainScreen());
+                    openScreen(new HudMainScreen());
                 }
             }
             while (KeyBinds.OPEN_EDITOR.consumeClick()) {
                 if (client.gui.screen() == null && client.player != null) {
-                    client.setScreenAndShow(new HudEditorScreen());
+                    openScreen(new HudEditorScreen());
+                }
+            }
+            while (KeyBinds.TOGGLE_SPRINT.consumeClick()) {
+                if (client.gui.screen() == null && client.player != null) {
+                    toggleModule(manager, "Sprint");
+                }
+            }
+            while (KeyBinds.TOGGLE_SNEAK.consumeClick()) {
+                if (client.gui.screen() == null && client.player != null) {
+                    toggleModule(manager, "Sneak");
                 }
             }
             // FreeLook reads the key binds itself, so it must not be drained here.
@@ -205,6 +236,82 @@ public class HudBro implements ClientModInitializer {
         LOGGER.info("HudBro initialized!");
     }
 
+    private static void toggleModule(ModuleManager manager, String name) {
+        Module module = manager.getModuleByName(name);
+        if (module == null) {
+            return;
+        }
+        module.toggle();
+        HudConfig.save();
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.sendSystemMessage(Component.literal(name + ": " + (module.isEnabled() ? "ON" : "OFF")));
+        }
+    }
+
+    /**
+     * Right Shift is the historical default for the HUD editor, but some other mods (for example
+     * BBS) use it as well. When another key binding already owns the editor key, the key press is
+     * won by whichever handler runs first, so HudBro silently never opens. Move the default out of
+     * the way once, but never touch a key the player chose explicitly.
+     */
+    private static void migrateConflictingEditorKey(Minecraft client) {
+        if (keyConflictsChecked) {
+            return;
+        }
+        Options options = client.options;
+        if (options == null) {
+            return;
+        }
+        keyConflictsChecked = true;
+
+        KeyMapping editor = KeyBinds.OPEN_EDITOR;
+        String current = editor.saveString();
+        boolean untouchedDefault = current.equals(editor.getDefaultKey().getName())
+                || current.equals(KeyBinds.LEGACY_OPEN_EDITOR_KEY);
+        if (!untouchedDefault || !hasKeyConflict(options, editor, current)) {
+            return;
+        }
+
+        for (int candidate : KeyBinds.EDITOR_FALLBACK_KEYS) {
+            InputConstants.Key key = InputConstants.Type.KEYBOARD.getOrCreate(candidate);
+            if (key.getName().equals(current) || hasKeyConflict(options, editor, key.getName())) {
+                continue;
+            }
+            editor.setKey(key);
+            KeyMapping.resetMapping();
+            options.save();
+            LOGGER.info("HudBro: {} is already used by another mod, rebinding the HUD editor to {}",
+                    current, key.getName());
+            var player = client.player;
+            if (player != null) {
+                String oldName = InputConstants.getKey(current).getDisplayName().getString();
+                player.sendSystemMessage(Component.literal("HudBro: " + oldName
+                        + " is already used by another mod; HUD Editor is now bound to "
+                        + key.getDisplayName().getString() + " (Options > Controls > HudBro)."));
+            }
+            return;
+        }
+        LOGGER.warn("HudBro: no free key found for the HUD editor, please bind one in Options > Controls > HudBro");
+    }
+
+    /** Whether any normal key mapping other than {@code self} uses the given key name. */
+    private static boolean hasKeyConflict(Options options, KeyMapping self, String keyName) {
+        for (KeyMapping other : options.keyMappings) {
+            if (other == self || other.isUnbound()) {
+                continue;
+            }
+            // Debug keys are only active while the debug modifier is held, so they do not conflict.
+            if (other.getCategory() == KeyMapping.Category.DEBUG) {
+                continue;
+            }
+            if (other.saveString().equals(keyName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Writes both config files. Called while the client shuts down and from a JVM shutdown hook, so a
      * config is stored on every way out of the game.
@@ -214,4 +321,3 @@ public class HudBro implements ClientModInitializer {
         GlobalConfig.save();
     }
 }
-

@@ -20,6 +20,9 @@ import com.ciallo.setting.BooleanSetting;
 import com.ciallo.setting.Setting;
 import com.ciallo.config.HudConfig;
 import com.ciallo.util.MC;
+import org.lwjgl.sdl.SDLKeycode;
+
+import java.util.List;
 
 public class HudSettingsScreen extends Screen {
     private final Module module;
@@ -477,6 +480,19 @@ public class HudSettingsScreen extends Screen {
         double my = UiTheme.toUi(event.y());
         int button = event.button();
 
+        // A left click on the text field that is currently being edited keeps the buffer and the
+        // caret. Every other click first commits the value that is being typed.
+        if (typingSettingIdx >= 0) {
+            boolean staysInField = button == InputConstants.MOUSE_BUTTON_LEFT
+                    && isEditingTextFieldAt((int) mx, (int) my);
+            if (!staysInField) {
+                commitTypedValue();
+                HudConfig.save();
+            } else {
+                return true;
+            }
+        }
+
         if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             if (isMouseOverExitButton(mx, my)) {
                 Minecraft.getInstance().setScreenAndShow(parent);
@@ -491,7 +507,12 @@ public class HudSettingsScreen extends Screen {
 
             int idx = 0;
             for (Setting setting : module.getSettings()) {
-                if (setting instanceof NumberSetting num) {
+                if (setting instanceof TextSetting text) {
+                    if (isMouseOverTextSetting((int) mx, (int) my, idx)) {
+                        startTyping(idx, text.getValue());
+                        return true;
+                    }
+                } else if (setting instanceof NumberSetting num) {
                     if (isMouseOverSlider((int) mx, (int) my, idx)) {
                         draggingSlider = true;
                         draggingSettingIdx = idx;
@@ -523,16 +544,12 @@ public class HudSettingsScreen extends Screen {
             for (Setting setting : module.getSettings()) {
                 if (setting instanceof NumberSetting num) {
                     if (isMouseOverSlider((int) mx, (int) my, idx)) {
-                        typingSettingIdx = idx;
-                        typingBuffer = String.format("%.1f", num.getValue());
-                        cursorPosition = typingBuffer.length();
+                        startTyping(idx, String.format("%.1f", num.getValue()));
                         return true;
                     }
                 } else if (setting instanceof TextSetting text) {
                     if (isMouseOverTextSetting((int) mx, (int) my, idx)) {
-                        typingSettingIdx = idx;
-                        typingBuffer = text.getValue();
-                        cursorPosition = typingBuffer.length();
+                        startTyping(idx, text.getValue());
                         return true;
                     }
                 } else if (setting instanceof EnumSetting<?> enumSetting) {
@@ -547,6 +564,28 @@ public class HudSettingsScreen extends Screen {
         }
 
         return super.mouseClicked(event, bl);
+    }
+
+    /** Whether the cursor is over the text field that is currently being edited. */
+    private boolean isEditingTextFieldAt(int mouseX, int mouseY) {
+        List<Setting> settings = module.getSettings();
+        if (typingSettingIdx < 0 || typingSettingIdx >= settings.size()) {
+            return false;
+        }
+        return settings.get(typingSettingIdx) instanceof TextSetting
+                && isMouseOverTextSetting(mouseX, mouseY, typingSettingIdx);
+    }
+
+    private void startTyping(int idx, String initialValue) {
+        typingSettingIdx = idx;
+        typingBuffer = initialValue == null ? "" : initialValue;
+        cursorPosition = typingBuffer.length();
+        cursorBlinkTimer = 0;
+        // 26.3 only delivers normal character keys as SDL text input while a text input owner is
+        // active (vanilla EditBox does the same when it gains focus). Without this, digits and
+        // letters never reach charTyped; only keys handled directly in keyPressed (Backspace,
+        // Enter, Ctrl+V, ...) would appear to work.
+        MC.getMc().textInputManager().startTextInput(this);
     }
 
     @Override
@@ -594,6 +633,9 @@ public class HudSettingsScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         // ESC always leaves the screen, even while a value is being typed.
         if (event.isEscape()) {
+            if (typingSettingIdx >= 0) {
+                MC.getMc().textInputManager().stopTextInput(this);
+            }
             typingSettingIdx = -1;
             typingBuffer = "";
             cursorPosition = 0;
@@ -602,70 +644,85 @@ public class HudSettingsScreen extends Screen {
         }
 
         if (typingSettingIdx >= 0) {
+            // In 26.3 KeyEvent.input()/key() is an SDL scancode while shortcutKey() is the SDL
+            // keycode. Text editing needs the layout-aware keycode (or the helper predicates), so
+            // using the old GLFW numbers here made Backspace, Delete, Enter and the clipboard
+            // shortcuts do nothing.
+            int shortcutKey = event.shortcutKey();
 
-            if (event.key() == 259 && cursorPosition > 0) {
+            if (shortcutKey == SDLKeycode.SDLK_BACKSPACE && cursorPosition > 0) {
                 typingBuffer = typingBuffer.substring(0, cursorPosition - 1) + typingBuffer.substring(cursorPosition);
                 cursorPosition--;
                 return true;
             }
 
-            if (event.key() == 261 && cursorPosition < typingBuffer.length()) {
+            if (shortcutKey == SDLKeycode.SDLK_DELETE && cursorPosition < typingBuffer.length()) {
                 typingBuffer = typingBuffer.substring(0, cursorPosition) + typingBuffer.substring(cursorPosition + 1);
                 return true;
             }
 
-            if (event.key() == 257) {
+            if (event.isConfirmation()) {
                 commitTypedValue();
                 HudConfig.save();
                 return true;
             }
 
-            if (event.key() == 262) {
+            if (event.isRight()) {
                 if (cursorPosition < typingBuffer.length()) cursorPosition++;
                 return true;
             }
-            if (event.key() == 263) {
+            if (event.isLeft()) {
                 if (cursorPosition > 0) cursorPosition--;
                 return true;
             }
-            if (event.key() == 268) {
+            if (shortcutKey == SDLKeycode.SDLK_HOME) {
                 cursorPosition = 0;
                 return true;
             }
-            if (event.key() == 269) {
+            if (shortcutKey == SDLKeycode.SDLK_END) {
                 cursorPosition = typingBuffer.length();
                 return true;
             }
 
-            if (isCtrlDown()) {
-                if (event.key() == 65) {
-                    cursorPosition = typingBuffer.length();
-                    return true;
+            if (event.isSelectAll()) {
+                cursorPosition = typingBuffer.length();
+                return true;
+            }
+            if (event.isCopy()) {
+                if (cursorPosition > 0) {
+                    MC.getMc().keyboardHandler.setClipboard(typingBuffer);
                 }
-                if (event.key() == 67) {
-                    if (cursorPosition > 0) {
-                        MC.getMc().keyboardHandler.setClipboard(typingBuffer);
-                    }
-                    return true;
+                return true;
+            }
+            if (event.isCut()) {
+                if (cursorPosition > 0) {
+                    MC.getMc().keyboardHandler.setClipboard(typingBuffer);
+                    typingBuffer = "";
+                    cursorPosition = 0;
                 }
-                if (event.key() == 86) {
-                    String clip = MC.getMc().keyboardHandler.getClipboard();
-                    if (clip != null) {
-                        for (int i = 0; i < clip.length(); i++) {
-                            char c = clip.charAt(i);
-                            if (c >= 32 && c != 127) {
-                                typingBuffer = typingBuffer.substring(0, cursorPosition) + c + typingBuffer.substring(cursorPosition);
-                                cursorPosition++;
-                            }
+                return true;
+            }
+            if (event.isPaste()) {
+                String clip = MC.getMc().keyboardHandler.getClipboard();
+                if (clip != null) {
+                    for (int i = 0; i < clip.length(); i++) {
+                        char c = clip.charAt(i);
+                        if (c >= 32 && c != 127) {
+                            typingBuffer = typingBuffer.substring(0, cursorPosition) + c + typingBuffer.substring(cursorPosition);
+                            cursorPosition++;
                         }
                     }
-                    return true;
                 }
+                return true;
             }
 
             int idx = 0;
             for (Setting setting : module.getSettings()) {
-                if (idx == typingSettingIdx && setting instanceof TextSetting) {
+                // Let normal character keys fall through to charTyped for both text fields and
+                // numeric fields. startTyping() enables SDL text input, so character events are
+                // delivered as long as keyPressed does not swallow the key first.
+                if (idx == typingSettingIdx
+                        && (setting instanceof TextSetting || setting instanceof NumberSetting)) {
                     return false;
                 }
                 idx++;
@@ -741,6 +798,7 @@ public class HudSettingsScreen extends Screen {
         if (typed < 0) {
             return;
         }
+        MC.getMc().textInputManager().stopTextInput(this);
         int idx = 0;
         for (Setting setting : module.getSettings()) {
             if (idx == typed) {
@@ -758,22 +816,6 @@ public class HudSettingsScreen extends Screen {
             }
             idx++;
         }
-    }
-
-    private long getWindowHandle() {
-        try {
-            Object result = MC.getMc().getWindow().getClass().getMethod("handle").invoke(MC.getMc().getWindow());
-            return (Long) result;
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
-    private boolean isCtrlDown() {
-        long window = getWindowHandle();
-        if (window == 0) return false;
-        return (com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_LCONTROL)?1:0) == 1
-            || (com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_RCONTROL)?1:0) == 1;
     }
 
     private void applySlider(int mouseX, NumberSetting setting) {
@@ -811,4 +853,3 @@ public class HudSettingsScreen extends Screen {
         return true;
     }
 }
-

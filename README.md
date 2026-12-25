@@ -11,13 +11,20 @@ and a global appearance screen (theme colour, UI scale, opacity, background blur
 | Key / Command | Action |
 | --- | --- |
 | `H` | Main screen (theme / scale / opacity / blur) |
-| `Right Shift` | HUD editor |
+| `J` | HUD editor |
+| `M` | Toggle the Sprint (auto sprint) module |
+| `N` | Toggle the Sneak (auto sneak) module |
 | `/hudbro` | Main screen |
 | `/hudbro editor` | HUD editor |
+| `/hudbro settings` | Main screen |
 | `/hudbro <module>` | Toggle a module (tab completable) |
 | `/hudbro <module> setting` | Open that module's settings |
 
-Both keys can be changed in **Options → Controls → HudBro**. 两个按键都可以在「选项 → 控制」里修改。
+All keys can be changed in **Options → Controls → HudBro**. 所有按键都可以在「选项 → 控制 → HudBro」里修改。
+
+`Right Shift` was the editor's old default. Some other mods (for example BBS) bind it too; when
+another key binding already owns the editor key, HudBro moves the editor to the next free key on the
+first launch and tells you in chat. An explicitly chosen key is never changed.
 
 ## Features / 功能
 
@@ -40,6 +47,7 @@ DamageHud, ComboHud, ReachHud, TntHud.
 
 **Module settings / 单模块设置**
 - Sliders, colour pickers, toggles, enum cycling and text input
+- Left-click a text field to edit it; `Enter` commits, `Esc` closes, and clicking elsewhere commits too
 - Panel auto-fits the screen and scrolls when a module has many rows; `Done`/`Back` button + ESC
 
 **Extra modules / 附加模块**

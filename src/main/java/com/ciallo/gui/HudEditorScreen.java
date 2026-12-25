@@ -497,12 +497,12 @@ public class HudEditorScreen extends Screen {
         if (selectedIndex >= 0 && selectedIndex < huds.size()) {
             AbstractHudModule hud = huds.get(selectedIndex);
 
-            if (event.isConfirmation() || event.input() == 32) { // enter / space
+            if (event.isConfirmation() || event.input() == InputConstants.KEY_SPACE) { // enter / space
                 hud.toggle();
                 HudConfig.save();
                 return true;
             }
-            if (event.input() == 83) { // S
+            if (event.input() == InputConstants.KEY_S) { // S
                 Minecraft.getInstance().setScreenAndShow(new HudSettingsScreen(hud, this));
                 return true;
             }

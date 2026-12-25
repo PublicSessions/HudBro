@@ -3,6 +3,8 @@
 	"key.category.hudbro": "HudBro",
 	"key.hudbro.open_menu": "Menu",
 	"key.hudbro.open_editor": "HUD Editor",
+	"key.hudbro.toggle_sprint": "Toggle Auto Sprint",
+	"key.hudbro.toggle_sneak": "Toggle Auto Sneak",
 	"key.hudbro.free_look": "Free Look",
 	"key.hudbro.free_look_first": "Free Look (First Person)",
 	"key.hudbro.free_look_second": "Free Look (Third Person Front)",

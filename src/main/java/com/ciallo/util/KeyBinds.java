@@ -19,12 +19,48 @@ public final class KeyBinds {
             CATEGORY
     ));
 
-    /** Opens the HUD editor (element list + drag + settings). Default: right shift. */
+    /**
+     * Opens the HUD editor (element list + drag + settings). Default: J. Right Shift used to be the
+     * default, but several other mods bind it too, so it is only kept for existing, non-conflicting
+     * options; see the migration in {@code HudBro}.
+     */
     public static final KeyMapping OPEN_EDITOR = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.hudbro.open_editor",
-            InputConstants.KEY_RSHIFT,
+            InputConstants.KEY_J,
             CATEGORY
     ));
+
+    /** Toggles the automatic sprint module. Default: M. */
+    public static final KeyMapping TOGGLE_SPRINT = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.hudbro.toggle_sprint",
+            InputConstants.KEY_M,
+            CATEGORY
+    ));
+
+    /** Toggles the automatic sneak module. Default: N. */
+    public static final KeyMapping TOGGLE_SNEAK = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+            "key.hudbro.toggle_sneak",
+            InputConstants.KEY_N,
+            CATEGORY
+    ));
+
+    /** The old default editor key, kept so binding conflicts can be migrated. */
+    public static final String LEGACY_OPEN_EDITOR_KEY =
+            InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_RSHIFT).getName();
+
+    /** Keys tried, in order, when the default editor key is already taken by another mod. */
+    public static final int[] EDITOR_FALLBACK_KEYS = {
+            InputConstants.KEY_J,
+            InputConstants.KEY_M,
+            InputConstants.KEY_F8,
+            InputConstants.KEY_F9,
+            InputConstants.KEY_F10,
+            InputConstants.KEY_F7,
+            InputConstants.KEY_END,
+            InputConstants.KEY_PAGEUP,
+            InputConstants.KEY_HOME,
+            InputConstants.KEY_INSERT
+    };
 
     /**
      * Starts FreeLook using the perspective configured in the module settings. Default: unbound, the

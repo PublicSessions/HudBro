@@ -7,13 +7,20 @@
 | 按键 / 命令 | 功能 |
 | --- | --- |
 | `H` | 打开主界面（主题色 / 缩放 / 透明度 / 模糊） |
-| `Right Shift` | 打开 HUD 编辑器 |
+| `J` | 打开 HUD 编辑器 |
+| `M` | 开关自动疾跑（Sprint）模块 |
+| `N` | 开关自动潜行（Sneak）模块 |
 | `/hudbro` | 打开主界面 |
 | `/hudbro editor` | 打开 HUD 编辑器 |
+| `/hudbro settings` | 打开主界面 |
 | `/hudbro <模块名>` | 开关指定模块（支持 Tab 补全） |
 | `/hudbro <模块名> setting` | 打开该模块的设置界面 |
 
-两个按键都可以在 **选项 → 控制 → HudBro** 中自定义。
+所有按键都可以在 **选项 → 控制 → HudBro** 中自定义。
+
+`Right Shift` 是 HUD 编辑器的旧默认键，但其他模组（例如 BBS）也会占用它。当编辑器的按键已被
+其他按键绑定占用时，HudBro 会在首次启动时自动把编辑器换到下一个空闲按键，并在聊天栏提示你；
+手动改过的按键不会被改动。
 
 ## 功能特性
 
@@ -36,6 +43,7 @@ TotemHud、CoordsHud、ArmorHud、FPS、Ping、PlayerModel、InventoryViewer、T
 
 ### 模块设置
 - 支持滑块、颜色选择器、开关、枚举循环、文本输入
+- 左键点击文字设置即可编辑，`Enter` 确认、`Esc` 关闭，点击其他位置也会自动保存
 - 面板自适应屏幕并在行数过多时滚动；`Done`/`Back` 按钮 + ESC 关闭
 
 ### 附加模块

@@ -37,18 +37,18 @@ public class CommandManager {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(literal("hudbro")
                 .executes(context -> {
-                    Minecraft.getInstance().setScreenAndShow(new HudMainScreen());
+                    HudBro.openScreen(new HudMainScreen());
                     return 1;
                 })
                 .then(literal("editor")
                     .executes(context -> {
-                        Minecraft.getInstance().setScreenAndShow(new HudEditorScreen());
+                        HudBro.openScreen(new HudEditorScreen());
                         return 1;
                     })
                 )
                 .then(literal("settings")
                     .executes(context -> {
-                        Minecraft.getInstance().setScreenAndShow(new HudMainScreen());
+                        HudBro.openScreen(new HudMainScreen());
                         return 1;
                     })
                 )

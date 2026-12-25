@@ -3,6 +3,8 @@
 	"key.category.hudbro": "HudBro",
 	"key.hudbro.open_menu": "总界面",
 	"key.hudbro.open_editor": "HUD 编辑器",
+	"key.hudbro.toggle_sprint": "开关自动疾跑",
+	"key.hudbro.toggle_sneak": "开关自动潜行",
 	"key.hudbro.free_look": "自由视角",
 	"key.hudbro.free_look_first": "自由视角（第一人称）",
 	"key.hudbro.free_look_second": "自由视角（第三人称正面）",
